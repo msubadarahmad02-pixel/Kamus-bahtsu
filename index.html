@@ -250,45 +250,6 @@ document.getElementById('lainLainLink').addEventListener('click', function() {
             window.location.href = 'tambah_sholawat.html'; 
         });
 
-// 1. Letakkan fungsi bunyinya di sini (atau di paling bawah <script>)
-    function playCosmicChime(freq = 587.33) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + 0.25);
-
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      } catch (e) {}
-    }
-
-    // 2. Pastikan di dalam fungsi klik tombol Anda memanggil playCosmicChime(...)
-    function openPortal(title, description, freq) {
-      playCosmicChime(freq); // <-- ini pemicu bunyinya saat diklik
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalDesc').textContent = description;
-      document.getElementById('portalModal').classList.add('active');
-    }
-
-    function closePortal() {
-      document.getElementById('portalModal').classList.remove('active');
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closePortal();
-    });
-
         
     </script>
 
