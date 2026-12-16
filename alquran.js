@@ -321,23 +321,49 @@ function switchTab(type) {
     }
 }
 
+// Menormalkan teks Arab (menghapus harakat & menyamakan beberapa variasi huruf)
+function normalisasiArab(teks = "") {
+    return teks
+        .normalize("NFKC")
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .trim();
+}
+
 // Fitur Filter Pencarian Surah / Juz
 function filterList() {
-    const input = document.getElementById('searchInput').value.toLowerCase();
+    const rawInput = document.getElementById('searchInput').value.trim();
+    const input = rawInput.toLowerCase();
+    const inputArab = normalisasiArab(rawInput);
     const activeTab = document.querySelector('.tab-btn.active')?.id;
 
     if (activeTab === 'tabSurah') {
-        const filtered = DATA_SURAH.filter(s => 
-            s.nama.toLowerCase().includes(input) || s.no.toString().includes(input)
+        const filtered = DATA_SURAH.filter(s =>
+            s.nama.toLowerCase().includes(input) ||
+            s.no.toString().includes(input) ||
+            (inputArab && normalisasiArab(s.arab).includes(inputArab))
         );
         renderSurah(filtered);
     } else if (activeTab === 'tabJuz') {
-        const filtered = DATA_JUZ.filter(j => 
-            j.nama.toLowerCase().includes(input) || j.no.toString().includes(input)
-        );
+        const filtered = DATA_JUZ.filter(j => {
+            const surahTerkait = DATA_SURAH.slice().reverse().find(s => s.hal <= j.hal) || DATA_SURAH[0];
+            return (
+                j.nama.toLowerCase().includes(input) ||
+                j.sub.toLowerCase().includes(input) ||
+                j.no.toString().includes(input) ||
+                surahTerkait.nama.toLowerCase().includes(input) ||
+                (inputArab && (
+                    normalisasiArab(j.arab).includes(inputArab) ||
+                    normalisasiArab(surahTerkait.arab).includes(inputArab)
+                ))
+            );
+        });
         renderJuz(filtered);
     }
 }
+
 
 // Buka Viewer Baca Quran berdasarkan nomor Halaman
 function bukaHalaman(nomorHalaman) {
